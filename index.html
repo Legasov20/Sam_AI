@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sam AI</title>
+<style>
+    body {
+        background-color: #001f3f;
+        font-family: 'Comic Sans MS', cursive, sans-serif;
+        color: white;
+        margin: 0;
+        padding: 0;
+    }
+    header {
+        text-align: center;
+        padding: 1rem;
+        background-color: #003366;
+    }
+    h1 {
+        margin: 0;
+    }
+    .container {
+        max-width: 800px;
+        margin: 20px auto;
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+    }
+    textarea, input {
+        width: 100%;
+        padding: 10px;
+        margin-top: 10px;
+        border: none;
+        border-radius: 4px;
+    }
+    button {
+        margin-top: 10px;
+        padding: 10px 20px;
+        background: #0055aa;
+        color: white;
+        border: none;
+        cursor: pointer;
+        border-radius: 4px;
+    }
+    img {
+        margin-top: 15px;
+        max-width: 100%;
+        border-radius: 6px;
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Sam AI</h1>
+</header>
+
+<div class="container">
+    <h2>Ask Sam AI</h2>
+    <textarea id="userInput" placeholder="Type your question..."></textarea>
+    <button onclick="askSam()">Ask</button>
+    <p id="response"></p>
+
+    <h2>Generate an Image</h2>
+    <input id="imagePrompt" placeholder="Describe the image..." />
+    <button onclick="generateImage()">Generate Image</button>
+    <div id="imageResult"></div>
+</div>
+
+<script>
+const API_KEY = "sk-ijklmnop1234qrstijklmnop1234qrstijklmnop";
+const TEXT_ENDPOINT = "https://api.openai.com/v1/chat/completions";
+const IMAGE_ENDPOINT = "https://api.openai.com/v1/images/generations";
+
+async function askSam() {
+    const userInput = document.getElementById("userInput").value;
+    document.getElementById("response").innerText = "Thinking...";
+
+    const res = await fetch(TEXT_ENDPOINT, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${API_KEY}`
+        },
+        body: JSON.stringify({
+            model: "gpt-4o-mini",
+            messages: [
+                { role: "system", content: "You are Sam AI, proficient in African studies, Maths, engineering, coding, and image generation. Always start responses with 'hello, I am Sam'." },
+                { role: "user", content: userInput }
+            ]
+        })
+    });
+
+    const data = await res.json();
+    document.getElementById("response").innerText = data.choices[0].message.content;
+}
+
+async function generateImage() {
+    const prompt = document.getElementById("imagePrompt").value;
+    document.getElementById("imageResult").innerHTML = "Generating image...";
+
+    const res = await fetch(IMAGE_ENDPOINT, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${API_KEY}`
+        },
+        body: JSON.stringify({
+            model: "gpt-image-1",
+            prompt: prompt,
+            size: "512x512"
+        })
+    });
+
+    const data = await res.json();
+    const imgUrl = data.data[0].url;
+    document.getElementById("imageResult").innerHTML = `<img src="${imgUrl}" alt="Generated Image">`;
+}
+</script>
+
+</body>
+</html>
